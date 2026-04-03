@@ -1,0 +1,22 @@
+# JobAgent — Full Pipeline Requirements
+# pip install -r requirements.txt --break-system-packages
+
+# Core
+anthropic>=0.25.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# PDF generation
+reportlab>=4.0.0
+
+# Web server (approve queue backend)
+fastapi>=0.110.0
+uvicorn>=0.29.0
+pydantic>=2.0.0
+
+# Browser automation (form filler)
+playwright>=1.44.0
+# After pip install, run: playwright install chromium
+
+# Scheduling (optional, for non-Windows)
+schedule>=1.2.0

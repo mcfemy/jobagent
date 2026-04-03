@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobAgent — Scorer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg:       #0a0c10;
+    --panel:    #0f1218;
+    --border:   #1e2430;
+    --accent:   #00e5a0;
+    --warn:     #f59e0b;
+    --danger:   #ef4444;
+    --muted:    #3a4255;
+    --text:     #c8d0e0;
+    --text-dim: #5a6478;
+    --high:     #00e5a0;
+    --mid:      #f59e0b;
+    --low:      #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid noise texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 940px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; color: #fff; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+
+  .tagline { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .status-bar {
+    display: flex; gap: 20px; font-size: 11px; color: var(--text-dim);
+  }
+  .status-bar b { color: var(--text); }
+
+  /* Stats strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--panel);
+    padding: 14px 20px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .stat-val { font-size: 22px; font-weight: 700; font-family: 'Syne', sans-serif; color: #fff; }
+  .stat-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; }
+
+  /* Controls */
+  .controls {
+    display: flex; gap: 10px; margin-bottom: 24px; align-items: center;
+  }
+  .filter-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 7px 16px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,160,0.06);
+  }
+  .spacer { flex: 1; }
+  .add-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .add-btn:hover { opacity: 0.85; }
+
+  /* Job cards */
+  .card-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--score-color, var(--muted));
+    border-radius: 8px 0 0 8px;
+  }
+  .card:hover { border-color: var(--muted); transform: translateX(2px); }
+  .card.decided { opacity: 0.4; }
+
+  .card-main {}
+
+  .card-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+
+  .score-badge {
+    width: 44px; height: 44px;
+    border-radius: 6px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--score-color, var(--muted));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--score-color, var(--text));
+    flex-shrink: 0;
+  }
+
+  .card-title-block {}
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .card-company { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .card-meta {
+    display: flex; gap: 16px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .meta-item {
+    font-size: 10px;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .meta-item .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .score-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--score-color, var(--muted));
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reason-text {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    font-style: normal;
+  }
+
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .tag.warn { border-color: rgba(245,158,11,0.3); color: var(--warn); background: rgba(245,158,11,0.06); }
+  .tag.good { border-color: rgba(0,229,160,0.3); color: var(--accent); background: rgba(0,229,160,0.06); }
+
+  .card-actions {
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .action-btn {
+    width: 90px;
+    padding: 9px 0;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.15s;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  .btn-approve {
+    background: rgba(0,229,160,0.1);
+    border-color: rgba(0,229,160,0.4);
+    color: var(--accent);
+  }
+  .btn-approve:hover {
+    background: rgba(0,229,160,0.2);
+    border-color: var(--accent);
+  }
+  .btn-skip {
+    background: rgba(239,68,68,0.06);
+    border-color: rgba(239,68,68,0.25);
+    color: var(--danger);
+  }
+  .btn-skip:hover {
+    background: rgba(239,68,68,0.12);
+    border-color: var(--danger);
+  }
+
+  .source-badge {
+    font-size: 9px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    width: 90px;
+    text-align: center;
+  }
+
+  /* Add job modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field textarea { min-height: 100px; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .modal-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 9px 20px;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .modal-score-btn {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    padding: 9px 22px;
+    border-radius: 5px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .empty-state .big { font-size: 36px; margin-bottom: 12px; }
+
+  /* Scoring animation */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .scoring { animation: pulse 1s infinite; color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    z-index: 200;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .decision-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .decision-approved { color: var(--accent); background: rgba(0,229,160,0.1); }
+  .decision-skipped  { color: var(--danger);  background: rgba(239,68,68,0.1); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">Job<span>Agent</span></div>
+      <div class="tagline">Adaptive Scorer · Oluwafemi Adebayo Adeyemi</div>
+    </div>
+    <div class="status-bar">
+      <div>Session <b id="session-date">—</b></div>
+      <div>Model <b>claude-sonnet-4-6</b></div>
+      <div>DB <b>jobagent.db</b></div>
+    </div>
+  </header>
+
+  <div class="stats-strip">
+    <div class="stat">
+      <div class="stat-val" id="stat-total">0</div>
+      <div class="stat-label">Total Scored</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-avg" style="color:var(--accent)">—</div>
+      <div class="stat-label">Avg Score</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-approved" style="color:var(--accent)">0</div>
+      <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-pending" style="color:var(--warn)">0</div>
+      <div class="stat-label">Pending</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="filter-btn active" onclick="setFilter('pending')">Pending</button>
+    <button class="filter-btn" onclick="setFilter('approved')">Approved</button>
+    <button class="filter-btn" onclick="setFilter('skipped')">Skipped</button>
+    <button class="filter-btn" onclick="setFilter('all')">All</button>
+    <div class="spacer"></div>
+    <button class="add-btn" onclick="openModal()">+ Score Job</button>
+  </div>
+
+  <div class="card-list" id="card-list"></div>
+</div>
+
+<!-- Add job modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>Score a New Job</h2>
+    <div class="field"><label>Job Title</label><input id="m-title" placeholder="e.g. Cloud Security Engineer" /></div>
+    <div class="field"><label>Company</label><input id="m-company" placeholder="e.g. Amazon Web Services" /></div>
+    <div class="field"><label>Location</label><input id="m-location" placeholder="e.g. Remote — US" /></div>
+    <div class="field"><label>Salary (optional)</label><input id="m-salary" placeholder="e.g. $120,000 - $150,000" /></div>
+    <div class="field"><label>Source</label><input id="m-source" placeholder="LinkedIn / Indeed / USAJobs" /></div>
+    <div class="field"><label>Job URL</label><input id="m-url" placeholder="https://..." /></div>
+    <div class="field"><label>Job Description</label><textarea id="m-jd" placeholder="Paste the full job description here..."></textarea></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-score-btn" onclick="submitJob()">Score This Job →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── In-memory job store (replace with API calls to job_scorer.py backend) ───
+let jobs = [];
+let filter = 'pending';
+
+// Demo data so the UI is non-empty on load
+const DEMO_JOBS = [
+  {
+    job_id: 'demo_aws_001',
+    title: 'Cloud Security Engineer',
+    company: 'Amazon Web Services',
+    location: 'Remote — US',
+    salary: '$130,000 – $160,000',
+    source: 'LinkedIn',
+    url: 'https://amazon.jobs',
+    keyword_score: 82,
+    claude_score: 88,
+    final_score: 85,
+    reason: 'Skills: 14/37 matched (38%) | Title match: Cloud Security Engineer | Location ok: Remote | Remote bonus | KW:82 | Claude:88 | Strong alignment with AWS security stack; candidate\'s GuardDuty and CloudTrail experience directly maps to JD.',
+    decision: 'pending',
+    scored_at: new Date().toISOString(),
+    tags: ['remote', 'aws', 'senior']
+  },
+  {
+    job_id: 'demo_palantir_002',
+    title: 'DevSecOps Engineer',
+    company: 'Palantir Technologies',
+    location: 'Washington DC / Remote',
+    salary: '$115,000 – $145,000',
+    source: 'LinkedIn',
+    url: 'https://palantir.com/careers',
+    keyword_score: 67,
+    claude_score: 71,
+    final_score: 69,
+    reason: 'KW:67 | Claude:71 | Good technical overlap but candidate\'s telecoms background may not fully satisfy Palantir\'s Kubernetes-heavy stack requirement.',
+    decision: 'pending',
+    scored_at: new Date().toISOString(),
+    tags: ['dc-metro', 'devsecops']
+  },
+  {
+    job_id: 'demo_cisa_003',
+    title: 'Cybersecurity Analyst',
+    company: 'CISA — DHS',
+    location: 'Arlington, VA',
+    salary: '$95,000 – $125,000',
+    source: 'USAJobs',
+    url: 'https://usajobs.gov',
+    keyword_score: 55,
+    claude_score: 42,
+    final_score: 48,
+    reason: 'KW:55 | Claude:42 | Role is federal — F1 visa may block application. Clearance language found in JD. | Red flags: US Citizenship required, TS clearance preferred',
+    decision: 'pending',
+    scored_at: new Date().toISOString(),
+    tags: ['⚠ clearance', '⚠ visa-risk']
+  },
+  {
+    job_id: 'demo_helpdesk_004',
+    title: 'SOC Analyst Tier 1',
+    company: 'Generic Staffing LLC',
+    location: 'Dallas, TX (On-site)',
+    salary: '$45,000 – $55,000',
+    source: 'Indeed',
+    url: 'https://indeed.com',
+    keyword_score: 18,
+    claude_score: null,
+    final_score: 18,
+    reason: 'Skills: 3/37 matched | Avoid keyword hit (helpdesk, entry level, staffing agency) | Salary low: $45,000',
+    decision: 'skipped',
+    scored_at: new Date().toISOString(),
+    tags: ['⚠ below-floor', '⚠ staffing']
+  }
+];
+
+function init() {
+  document.getElementById('session-date').textContent =
+    new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  jobs = [...DEMO_JOBS];
+  render();
+}
+
+function scoreColor(s) {
+  if (s >= 75) return 'var(--high)';
+  if (s >= 45) return 'var(--mid)';
+  return 'var(--low)';
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['pending','approved','skipped','all'][i] === f);
+  });
+  render();
+}
+
+function tagClass(tag) {
+  if (tag.startsWith('⚠')) return 'tag warn';
+  if (['remote','senior','aws'].includes(tag)) return 'tag good';
+  return 'tag';
+}
+
+function render() {
+  const list = document.getElementById('card-list');
+  const visible = filter === 'all' ? jobs : jobs.filter(j => j.decision === filter);
+
+  // Stats
+  document.getElementById('stat-total').textContent    = jobs.length;
+  const scores = jobs.map(j => j.final_score);
+  document.getElementById('stat-avg').textContent      = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : '—';
+  document.getElementById('stat-approved').textContent = jobs.filter(j=>j.decision==='approved').length;
+  document.getElementById('stat-pending').textContent  = jobs.filter(j=>j.decision==='pending').length;
+
+  if (!visible.length) {
+    list.innerHTML = `<div class="empty-state"><div class="big">∅</div>No ${filter} jobs yet.<br>Click "+ Score Job" to add one.</div>`;
+    return;
+  }
+
+  list.innerHTML = visible.sort((a,b) => b.final_score - a.final_score).map(job => {
+    const sc = job.final_score;
+    const col = scoreColor(sc);
+    const decided = job.decision !== 'pending';
+    const tags = (job.tags || []).map(t => `<span class="${tagClass(t)}">${t}</span>`).join('');
+    const claudeNote = job.claude_score !== null
+      ? `<span class="tag">KW ${job.keyword_score}</span><span class="tag">AI ${job.claude_score}</span>`
+      : `<span class="tag">KW only</span>`;
+    const decisionBadge = decided
+      ? `<span class="decision-label decision-${job.decision}">${job.decision}</span>` : '';
+
+    return `
+    <div class="card ${decided ? 'decided' : ''}" id="card-${job.job_id}" style="--score-color:${col}">
+      <div class="card-main">
+        <div class="card-top">
+          <div class="score-badge" style="--score-color:${col}">${sc}</div>
+          <div class="card-title-block">
+            <div class="card-title">${job.title}</div>
+            <div class="card-company">${job.company}</div>
+          </div>
+          ${decisionBadge}
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="dot"></div>${job.location || '—'}</div>
+          <div class="meta-item"><div class="dot"></div>${job.salary || 'Salary not listed'}</div>
+          <div class="meta-item"><div class="dot"></div>${job.source || '—'}</div>
+        </div>
+        <div class="score-bar"><div class="score-fill" style="width:${sc}%;background:${col}"></div></div>
+        <div class="reason-text">${(job.reason || '').slice(0, 200)}${job.reason?.length > 200 ? '…' : ''}</div>
+        <div class="tags" style="margin-top:10px">${tags}${claudeNote}</div>
+      </div>
+      <div class="card-actions">
+        <span class="source-badge">${job.source || 'unknown'}</span>
+        ${!decided ? `
+          <button class="action-btn btn-approve" onclick="decide('${job.job_id}','approved')">✓ approve</button>
+          <button class="action-btn btn-skip"    onclick="decide('${job.job_id}','skipped')">✗ skip</button>
+        ` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function decide(job_id, decision) {
+  const job = jobs.find(j => j.job_id === job_id);
+  if (!job) return;
+  job.decision = decision;
+
+  // In production: POST to job_scorer.py backend
+  // fetch('/api/learn', { method:'POST', body: JSON.stringify({job_id, decision}) })
+
+  toast(`${decision === 'approved' ? '✓ Approved' : '✗ Skipped'} — weights updated`);
+  render();
+}
+
+// ── Add job via Claude API scoring ──────────────────────────────────────────
+function openModal()  { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+async function submitJob() {
+  const title    = document.getElementById('m-title').value.trim();
+  const company  = document.getElementById('m-company').value.trim();
+  const location = document.getElementById('m-location').value.trim();
+  const salary   = document.getElementById('m-salary').value.trim();
+  const source   = document.getElementById('m-source').value.trim();
+  const url      = document.getElementById('m-url').value.trim();
+  const jd       = document.getElementById('m-jd').value.trim();
+
+  if (!title || !company || !jd) {
+    toast('Title, company, and JD are required'); return;
+  }
+
+  const btn = document.querySelector('.modal-score-btn');
+  btn.textContent = 'Scoring…';
+  btn.disabled = true;
+
+  try {
+    const result = await scoreWithClaude({ title, company, location, salary, source, url, jd });
+    jobs.unshift(result);
+    closeModal();
+    clearModal();
+    setFilter('pending');
+    toast(`Scored: ${result.final_score}/100 — ${title}`);
+  } catch(e) {
+    toast('Error: ' + e.message);
+  } finally {
+    btn.textContent = 'Score This Job →';
+    btn.disabled = false;
+  }
+}
+
+async function scoreWithClaude(job) {
+  // Master profile snapshot (abbreviated for UI use)
+  const profile = {
+    name: 'Oluwafemi Adebayo Adeyemi',
+    targetRoles: ['Cloud Security Engineer', 'DevSecOps Engineer', 'Security Analyst'],
+    topSkills: ['AWS', 'Wireshark', 'Nmap', 'Splunk', 'Metasploit', 'Burp Suite',
+                'Penetration Testing', 'Digital Forensics', 'Incident Response',
+                'Cisco CyberOps', 'CompTIA Security+', 'CySA+', 'CCNP Security'],
+    certs: ['Security+', 'CySA+', 'AWS Cloud Practitioner', 'Cisco CyberOps', 'Cisco Security Core'],
+    locationPref: ['Remote', 'DC Metro', 'Maryland', 'Virginia'],
+    salaryFloor: 90000,
+    visa: 'F1 / OPT eligible — cannot hold clearance',
+    avoid: 'helpdesk, junior, entry-level, staffing agencies'
+  };
+
+  const prompt = `Score this job 0-100 for this cybersecurity candidate.
+
+CANDIDATE:
+Name: ${profile.name}
+Target: ${profile.targetRoles.join(', ')}
+Skills: ${profile.topSkills.join(', ')}
+Certs: ${profile.certs.join(', ')}
+Location pref: ${profile.locationPref.join(', ')}
+Salary floor: $${profile.salaryFloor.toLocaleString()}
+Visa: ${profile.visa}
+Avoid: ${profile.avoid}
+
+JOB:
+Title: ${job.title}
+Company: ${job.company}
+Location: ${job.location}
+Salary: ${job.salary || 'Not listed'}
+JD: ${job.jd.slice(0, 1500)}
+
+Score 0-100. Consider: skill overlap, seniority fit, visa compatibility, location, salary, red flags.
+
+Respond ONLY with JSON (no markdown):
+{"score": <0-100>, "keyword_score": <0-100>, "reason": "<1-2 sentences>", "tags": ["tag1","tag2"], "red_flags": ["flag1"]}`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 400,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  const data = await resp.json();
+  const text = data.content?.[0]?.text || '{}';
+  const clean = text.replace(/```json|```/g, '').trim();
+  const parsed = JSON.parse(clean);
+
+  const kw   = parsed.keyword_score ?? parsed.score;
+  const cl   = parsed.score;
+  const final = Math.round((kw + cl) / 2);
+
+  const tags = [...(parsed.tags || []), ...(parsed.red_flags || []).map(f => `⚠ ${f}`)];
+
+  return {
+    job_id:        'job_' + Date.now(),
+    title:         job.title,
+    company:       job.company,
+    location:      job.location,
+    salary:        job.salary,
+    source:        job.source,
+    url:           job.url,
+    keyword_score: kw,
+    claude_score:  cl,
+    final_score:   final,
+    reason:        parsed.reason || '',
+    tags,
+    decision:      'pending',
+    scored_at:     new Date().toISOString()
+  };
+}
+
+function clearModal() {
+  ['m-title','m-company','m-location','m-salary','m-source','m-url','m-jd']
+    .forEach(id => document.getElementById(id).value = '');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+init();
+</script>
+</body>
+</html>

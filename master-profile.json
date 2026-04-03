@@ -1,0 +1,150 @@
+{
+  "identity": {
+    "firstName": "Oluwafemi",
+    "lastName": "Adebayo Adeyemi",
+    "headline": "Cybersecurity Engineer | M.Eng. Cybersecurity | Cloud Security | Network Security",
+    "email": "mcfemy@gmail.com",
+    "phone": "+1-240-854-3435",
+    "linkedin": "linkedin.com/in/afemi",
+    "github": "github.com/mcfemy",
+    "location": "Riverdale, MD",
+    "workAuth": "F1 Visa — OPT eligible",
+    "clearance": "None",
+    "clearanceStatus": "N/A",
+    "photoFile": "Untitled_design__5_.jpg"
+  },
+  "summary": {
+    "text": "I'm a cybersecurity engineer with over 10 years of experience across telecoms and IT, currently completing an M.Eng. in Cybersecurity at the University of Maryland. My background spans VoIP network engineering at AT&T, technical leadership at TekExperts, and hands-on security work including penetration testing, digital forensics, memory analysis, and cloud security. I hold multiple active certifications including CompTIA Security+, CySA+, Cisco CyberOps, and AWS Cloud Practitioner, with CCNP Security in progress. I'm targeting cloud security and DevSecOps roles where I can bridge deep networking experience with modern security practices.",
+    "targetRole": "Cloud Security Engineer, DevSecOps Engineer, or Security Analyst at a tech company or federal contractor",
+    "unique": "Rare combination of 10+ years in enterprise telecoms/networking (AT&T, Spectranet, MTN) with current hands-on cybersecurity skills — penetration testing, digital forensics, memory analysis, and cloud security. Can bridge legacy infrastructure and modern cloud-native security in ways most security-only candidates cannot."
+  },
+  "experience": [
+    {
+      "title": "VoIP Network Engineer",
+      "company": "AT&T Global Network Services",
+      "start": "Oct 2022",
+      "end": "Aug 2025",
+      "location": "Brno, Czech Republic",
+      "description": "Investigated and resolved network service issues through fault diagnosis, ensuring reliable technical support for enterprise clients\nOptimized bandwidth utilization and reduced latency to improve call quality through proactive troubleshooting\nDeveloped technical documentation for alarm handling and troubleshooting to support efficient IT operations"
+    },
+    {
+      "title": "Technical Lead - SharePoint Online & OneDrive for Business",
+      "company": "TekExperts",
+      "start": "Jul 2019",
+      "end": "Sep 2022",
+      "location": "Lagos, Nigeria",
+      "description": "Managed case resolution for Microsoft Teams, SharePoint Online, and OneDrive by collaborating with Microsoft engineers\nFacilitated Office 365 onboarding and migration processes, ensuring proper setup and configuration for new users\nMonitored technical escalations and improved operational efficiency while maintaining IT service support standards"
+    },
+    {
+      "title": "Inbound Technical Support Lead",
+      "company": "Spectranet Ltd.",
+      "start": "Mar 2015",
+      "end": "Apr 2019",
+      "location": "Lagos, Nigeria",
+      "description": "Supervised technical support teams, improving resolution rates and customer satisfaction metrics\nTrained agents on processes, reducing escalations and improving team KPIs"
+    },
+    {
+      "title": "Customer Service Support",
+      "company": "MTN Telecoms",
+      "start": "Jul 2012",
+      "end": "Sep 2014",
+      "location": "Ibadan, Nigeria",
+      "description": "Provided customer service support to MTN customers, resolving complaints efficiently using CRM tools\nEnsured SLA adherence, managing service requests with timely escalation as required"
+    }
+  ],
+  "education": [
+    {
+      "degree": "M.Eng.",
+      "field": "Cybersecurity",
+      "institution": "University of Maryland, College Park",
+      "gpa": "3.9/4.0",
+      "start": "2023",
+      "end": "Expected May 2027",
+      "location": "College Park, MD",
+      "courses": "ENPM686 Information Assurance, ENPM693 Network Security, ENPM604 Machine Learning for CyberSec, ENPM665 Cloud Security, ENPM687 Digital Forensics"
+    },
+    {
+      "degree": "B.Sc.",
+      "field": "Computer Science",
+      "institution": "Federal University of Agriculture, Abeokuta",
+      "end": "2010",
+      "classification": "Second Class Upper",
+      "location": "Abeokuta, Nigeria"
+    }
+  ],
+  "skills": [
+    {"name": "Wireshark", "level": "Expert"},
+    {"name": "tcpdump", "level": "Expert"},
+    {"name": "Nmap", "level": "Expert"},
+    {"name": "Autopsy", "level": "Expert"},
+    {"name": "Volatility", "level": "Expert"},
+    {"name": "Splunk", "level": "Expert"},
+    {"name": "Metasploit", "level": "Advanced"},
+    {"name": "Burp Suite", "level": "Advanced"},
+    {"name": "GDB/pwndbg", "level": "Advanced"},
+    {"name": "Nessus", "level": "Advanced"},
+    {"name": "Penetration Testing", "level": "Advanced"},
+    {"name": "Digital Forensics", "level": "Advanced"},
+    {"name": "Memory Forensics", "level": "Advanced"},
+    {"name": "Malware Analysis", "level": "Advanced"},
+    {"name": "Incident Response", "level": "Advanced"},
+    {"name": "Vulnerability Assessment", "level": "Advanced"},
+    {"name": "Threat Hunting", "level": "Advanced"},
+    {"name": "SIEM Configuration", "level": "Advanced"},
+    {"name": "TCP/IP Protocols", "level": "Expert"},
+    {"name": "VoIP Optimization", "level": "Expert"},
+    {"name": "Network Security", "level": "Advanced"},
+    {"name": "Firewall Config (pfSense/Cisco ASA)", "level": "Advanced"},
+    {"name": "IDS/IPS (Snort/Suricata)", "level": "Advanced"},
+    {"name": "AWS", "level": "Advanced"},
+    {"name": "Microsoft 365", "level": "Expert"},
+    {"name": "Azure", "level": "Intermediate"},
+    {"name": "Linux (Ubuntu/CentOS/Kali)", "level": "Advanced"},
+    {"name": "Active Directory", "level": "Advanced"},
+    {"name": "Windows Server", "level": "Advanced"},
+    {"name": "SharePoint/OneDrive", "level": "Expert"},
+    {"name": "GCloud", "level": "Intermediate"},
+    {"name": "SQL", "level": "Intermediate"},
+    {"name": "Bash Scripting", "level": "Intermediate"},
+    {"name": "PowerShell", "level": "Intermediate"},
+    {"name": "Technical Documentation", "level": "Expert"},
+    {"name": "Root Cause Analysis", "level": "Expert"},
+    {"name": "Team Leadership", "level": "Expert"}
+  ],
+  "certifications": [
+    {"name": "Cisco Certified Specialist - Security Core", "issuer": "Cisco", "date": "Jun 2025", "expiry": "Jun 2028", "credId": "CSCO14783401", "status": "Active"},
+    {"name": "Cisco Certified Cybersecurity Associate (CyberOps)", "issuer": "Cisco", "date": "Jan 2025", "expiry": "Jan 2028", "credId": "CSCO14783401", "status": "Active"},
+    {"name": "Cisco Meraki Solutions Specialist", "issuer": "Cisco", "date": "Nov 2024", "expiry": "Nov 2027", "credId": "CSCO14783401", "status": "Active"},
+    {"name": "CompTIA CySA+", "issuer": "CompTIA", "date": "Feb 2024", "expiry": "Feb 2027", "credId": "5QM18D7Z22FEQ0KD", "status": "Active"},
+    {"name": "CompTIA Security Analytics Professional (CSAP)", "issuer": "CompTIA", "date": "Feb 2024", "expiry": "N/A", "status": "Active"},
+    {"name": "CompTIA Security+", "issuer": "CompTIA", "date": "Jun 2023", "expiry": "Jun 2026", "credId": "677JS00532E41P5X", "status": "Active"},
+    {"name": "AWS Certified Cloud Practitioner", "issuer": "Amazon Web Services", "date": "Feb 2026", "expiry": "Feb 2029", "credId": "AWS05789143", "status": "Active"},
+    {"name": "Cisco CCNP Security", "issuer": "Cisco", "date": "", "expiry": "", "status": "In Progress"}
+  ],
+  "projects": [
+    {"name": "AWS Security Assessment & Cloud Infrastructure Hardening", "type": "Academic/Personal", "tech": "AWS IAM, CloudTrail, VPC, CloudFormation, HIPAA Controls", "description": "Conducted security audit of AWS environment including IAM enumeration, CloudTrail analysis, and VPC configuration. Remediated vulnerabilities in CloudFormation and implemented HIPAA-compliant controls for healthcare systems."},
+    {"name": "Digital Forensics Investigation - Malware Analysis", "type": "Academic", "tech": "Autopsy, PyInstaller, Base64, Windows Forensics", "description": "Performed forensic analysis of Windows disk images using Autopsy, identifying malware artifacts and reconstructing attack timelines. Analyzed PyInstaller executables using strings analysis and Base64 decoding."},
+    {"name": "Binary Exploitation & Secure Programming", "type": "Academic", "tech": "GDB, pwndbg, Buffer Overflow, ROP Chains, GOT Overwrite", "description": "Developed buffer overflow exploits including stack-based attacks, JMP ESP, and ROP chains using GDB/pwndbg. Performed format string vulnerability exploitation for privilege escalation through GOT overwrite attacks."},
+    {"name": "Network Security Monitoring & Threat Detection", "type": "Academic/Personal", "tech": "Wireshark, tcpdump, Snort, Suricata, IDS/IPS", "description": "Deployed IDS/IPS systems and performed packet analysis to identify malicious network behavior. Developed custom detection rules and signatures for emerging threats."},
+    {"name": "Memory Forensics - Volatility Plugin Development", "type": "Academic", "tech": "Volatility Framework, Python, Memory Analysis, DLL Injection Detection", "description": "Developed custom Volatility plugins to analyze memory dumps. Performed process analysis, DLL injection detection, and rootkit identification. Created automated scripts for memory artifact extraction."}
+  ],
+  "learning": [
+    {"name": "Cisco CCNP Security", "provider": "Cisco", "status": "In Progress", "completedDate": "", "source": "manual"},
+    {"name": "ENPM686 Information Assurance", "provider": "University of Maryland", "status": "In Progress", "completedDate": "", "source": "manual"},
+    {"name": "ENPM693 Network Security", "provider": "University of Maryland", "status": "In Progress", "completedDate": "", "source": "manual"},
+    {"name": "ENPM604 Machine Learning for Cybersecurity", "provider": "University of Maryland", "status": "In Progress", "completedDate": "", "source": "manual"},
+    {"name": "ENPM665 Cloud Security", "provider": "University of Maryland", "status": "In Progress", "completedDate": "", "source": "manual"},
+    {"name": "ENPM687 Digital Forensics", "provider": "University of Maryland", "status": "In Progress", "completedDate": "", "source": "manual"}
+  ],
+  "preferences": {
+    "types": ["Full-time"],
+    "locs": ["Remote", "DC Metro", "Maryland", "Virginia"],
+    "salaryMin": "90000",
+    "salaryTarget": "120000",
+    "relocation": "Negotiable",
+    "travel": "Occasional",
+    "industries": ["Federal / Government", "Defense Contractors", "Fintech", "Healthcare", "Tech"],
+    "keywords": ["cloud security", "AWS security", "DevSecOps", "cybersecurity analyst", "network security", "digital forensics", "SIEM", "SOC analyst"],
+    "avoid": "No pure customer service or helpdesk roles. Avoid staffing agencies posting generic IT roles. No junior/entry-level titles."
+  }
+}

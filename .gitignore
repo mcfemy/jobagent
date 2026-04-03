@@ -1,0 +1,5 @@
+jobagent.db
+.env
+output/
+__pycache__/
+*.pyc
